@@ -1,10 +1,12 @@
 package com.aarteaga.ms_exchange.service;
 
 import com.aarteaga.ms_exchange.client.ExchangeRateClient;
+import com.aarteaga.ms_exchange.exception.ExchangeRateServiceException;
 import com.aarteaga.ms_exchange.model.Exchange;
 import com.aarteaga.ms_exchange.model.Transaction;
 import com.aarteaga.ms_exchange.repository.TransactionRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import feign.FeignException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -68,5 +71,20 @@ class TransactionServiceImplTest {
         assertEquals(3.75, result.getExchangeRate());
         assertEquals(java.time.LocalDateTime.class, result.getTransactionDate().getClass());
         verify(transactionRepository).save(transaction);
+    }
+
+    @Test
+    void createTranslatesFeignFailure() {
+        Transaction transaction = new Transaction();
+        transaction.setOriginCurrency("USD");
+
+        when(exchangeRateClient.getExchangeByCurrency("USD"))
+                .thenThrow(org.mockito.Mockito.mock(FeignException.class));
+
+        ExchangeRateServiceException exception = assertThrows(
+                ExchangeRateServiceException.class,
+                () -> transactionService.create(transaction));
+
+        assertEquals("The exchange rate service is unavailable", exception.getMessage());
     }
 }

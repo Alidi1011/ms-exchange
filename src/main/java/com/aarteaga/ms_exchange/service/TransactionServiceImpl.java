@@ -1,12 +1,14 @@
 package com.aarteaga.ms_exchange.service;
 
 import com.aarteaga.ms_exchange.client.ExchangeRateClient;
+import com.aarteaga.ms_exchange.exception.ExchangeRateServiceException;
 import com.aarteaga.ms_exchange.model.Exchange;
 import com.aarteaga.ms_exchange.model.Transaction;
 import com.aarteaga.ms_exchange.repository.TransactionRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import feign.FeignException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +38,15 @@ public class TransactionServiceImpl implements TransactionService{
     @Override
     public Transaction create(Transaction transaction) throws JsonProcessingException {
 
-        Exchange exchange = exchangeRateClient.getExchangeByCurrency(transaction.getOriginCurrency());
+        Exchange exchange;
+        try {
+            exchange = exchangeRateClient.getExchangeByCurrency(transaction.getOriginCurrency());
+        } catch (FeignException ex) {
+            log.error("Exchange rate client failed for currency {}", transaction.getOriginCurrency(), ex);
+            throw new ExchangeRateServiceException(
+                    "The exchange rate service is unavailable",
+                    ex);
+        }
 
         log.info("RATES: {}", exchange.getRates());
 
