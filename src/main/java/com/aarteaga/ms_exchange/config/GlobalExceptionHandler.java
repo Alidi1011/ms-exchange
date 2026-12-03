@@ -1,6 +1,7 @@
 package com.aarteaga.ms_exchange.config;
 
 import com.aarteaga.ms_exchange.exception.ExchangeRateServiceException;
+import com.aarteaga.ms_exchange.exception.TransactionNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -18,6 +19,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ExchangeRateServiceException.class)
     public Map<String, String> handleExchangeRateServiceException(
             ExchangeRateServiceException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return error;
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(TransactionNotFoundException.class)
+    public Map<String, String> handleTransactionNotFoundException(
+            TransactionNotFoundException ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", ex.getMessage());
         return error;

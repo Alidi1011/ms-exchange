@@ -1,6 +1,7 @@
 package com.aarteaga.ms_exchange.controller;
 
 import com.aarteaga.ms_exchange.model.Transaction;
+import com.aarteaga.ms_exchange.exception.TransactionNotFoundException;
 import com.aarteaga.ms_exchange.service.TransactionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Jwts;
@@ -78,11 +79,56 @@ class TransactionControllerTest {
     }
 
     @Test
+    void findByIdReturnsTransactionWhenFound() throws Exception {
+        Transaction transaction = new Transaction();
+        transaction.setId(7L);
+        transaction.setOriginCurrency("USD");
+        transaction.setDestinyCurrency("PEN");
+        transaction.setInitialAmount(50.0);
+        transaction.setFinalAmount(187.5);
+
+        when(transactionService.findById(7L)).thenReturn(transaction);
+
+        mvc.perform(get("/transaction/{id}", 7L))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.originCurrency").value("USD"))
+                .andExpect(jsonPath("$.finalAmount").value(187.5));
+
+        verify(transactionService).findById(7L);
+    }
+
+    @Test
+    void findByIdReturnsNotFoundWhenTransactionDoesNotExist() throws Exception {
+        when(transactionService.findById(999L))
+                .thenThrow(new TransactionNotFoundException(999L));
+
+        mvc.perform(get("/transaction/{id}", 999L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Transaction with id 999 was not found"));
+
+        verify(transactionService).findById(999L);
+    }
+
+    @Test
     void deleteById() throws Exception {
         mvc.perform(delete("/transaction/{id}", 1L))
                 .andExpect(status().isNoContent());
 
         verify(transactionService).deleteById(1L);
+    }
+
+    @Test
+    void deleteByIdReturnsNotFoundWhenTransactionDoesNotExist() throws Exception {
+        org.mockito.Mockito.doThrow(new TransactionNotFoundException(999L))
+                .when(transactionService).deleteById(999L);
+
+        mvc.perform(delete("/transaction/{id}", 999L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Transaction with id 999 was not found"));
+
+        verify(transactionService).deleteById(999L);
     }
 
     @Test

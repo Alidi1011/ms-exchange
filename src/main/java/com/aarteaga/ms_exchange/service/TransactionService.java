@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface TransactionService {
     public List<Transaction> findAll();
+    public Transaction findById(Long id);
     public Transaction create(Transaction transaction) throws JsonProcessingException;
     public void deleteById(Long id);
 }

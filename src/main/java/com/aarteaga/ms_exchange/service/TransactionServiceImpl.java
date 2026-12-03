@@ -2,6 +2,7 @@ package com.aarteaga.ms_exchange.service;
 
 import com.aarteaga.ms_exchange.client.ExchangeRateClient;
 import com.aarteaga.ms_exchange.exception.ExchangeRateServiceException;
+import com.aarteaga.ms_exchange.exception.TransactionNotFoundException;
 import com.aarteaga.ms_exchange.model.Exchange;
 import com.aarteaga.ms_exchange.model.Transaction;
 import com.aarteaga.ms_exchange.repository.TransactionRepository;
@@ -31,7 +32,16 @@ public class TransactionServiceImpl implements TransactionService{
     }
 
     @Override
+    public Transaction findById(Long id) {
+        return transactionRepository.findById(id)
+                .orElseThrow(() -> new TransactionNotFoundException(id));
+    }
+
+    @Override
     public void deleteById(Long id) {
+        if (!transactionRepository.existsById(id)) {
+            throw new TransactionNotFoundException(id);
+        }
         transactionRepository.deleteById(id);
     }
 

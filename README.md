@@ -31,6 +31,10 @@ http://localhost:8081/swagger-ui/index.html
 
 http://localhost:8081/v3/api-docs
 
+# API de transacciones
+
+`GET /transaction/{id}` consulta el detalle de una transacción por su identificador. Devuelve `200 OK` con la transacción si existe o `404 Not Found` si no existe. Requiere autenticación JWT.
+
 # Reporte de cobertura con JaCoCo
 
 Genera y ejecuta las pruebas, luego crea el reporte de cobertura:

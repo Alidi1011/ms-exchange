@@ -35,6 +35,11 @@ public class TransactionController {
                 .body(transactionService.findAll());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Transaction> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(transactionService.findById(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         transactionService.deleteById(id);

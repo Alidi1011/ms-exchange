@@ -2,6 +2,7 @@ package com.aarteaga.ms_exchange.service;
 
 import com.aarteaga.ms_exchange.client.ExchangeRateClient;
 import com.aarteaga.ms_exchange.exception.ExchangeRateServiceException;
+import com.aarteaga.ms_exchange.exception.TransactionNotFoundException;
 import com.aarteaga.ms_exchange.model.Exchange;
 import com.aarteaga.ms_exchange.model.Transaction;
 import com.aarteaga.ms_exchange.repository.TransactionRepository;
@@ -15,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,10 +48,37 @@ class TransactionServiceImplTest {
     }
 
     @Test
+    void findByIdReturnsRepositoryTransaction() {
+        Transaction transaction = new Transaction();
+        when(transactionRepository.findById(7L)).thenReturn(Optional.of(transaction));
+
+        Transaction result = transactionService.findById(7L);
+
+        assertSame(transaction, result);
+        verify(transactionRepository).findById(7L);
+    }
+
+    @Test
+    void findByIdThrowsWhenTransactionDoesNotExist() {
+        when(transactionRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(TransactionNotFoundException.class, () -> transactionService.findById(999L));
+    }
+
+    @Test
     void deleteByIdDelegatesToRepository() {
+        when(transactionRepository.existsById(7L)).thenReturn(true);
+
         transactionService.deleteById(7L);
 
         verify(transactionRepository).deleteById(7L);
+    }
+
+    @Test
+    void deleteByIdThrowsWhenTransactionDoesNotExist() {
+        when(transactionRepository.existsById(999L)).thenReturn(false);
+
+        assertThrows(TransactionNotFoundException.class, () -> transactionService.deleteById(999L));
     }
 
     @Test
