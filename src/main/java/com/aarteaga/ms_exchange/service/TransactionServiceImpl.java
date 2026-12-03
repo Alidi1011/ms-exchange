@@ -29,6 +29,11 @@ public class TransactionServiceImpl implements TransactionService{
     }
 
     @Override
+    public void deleteById(Long id) {
+        transactionRepository.deleteById(id);
+    }
+
+    @Override
     public Transaction create(Transaction transaction) throws JsonProcessingException {
 
         Exchange exchange = exchangeRateClient.getExchangeByCurrency(transaction.getOriginCurrency());

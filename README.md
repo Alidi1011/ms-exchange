@@ -1,36 +1,32 @@
 # ms-exchange
 Microservicio para gestionar cambio de moneda
 
-# Docker
+# Ejecución con Docker Compose
 
-1. Generamos nuestro jar.
+Configura una contraseña segura para el usuario `sa` de SQL Server. En PowerShell:
 
-> mvn clean package
+```powershell
+$env:MSSQL_SA_PASSWORD = "UnaClaveSegura_2026"
+docker compose up --build
+```
 
-2. Elaboramos el archivo Dockerfile en el directorio raiz del proyecto.
+La contraseña debe cumplir los requisitos de complejidad de SQL Server. Compose construye la aplicación, levanta SQL Server 2022, crea la base `exchange` si aún no existe y espera a que la base esté lista antes de iniciar la aplicación. Los datos se conservan en el volumen `sqlserver-data`.
 
-> Dockerfile:
-FROM openjdk:17
-WORKDIR /app
-COPY ./target/ms-exchange-0.0.1-SNAPSHOT.jar .
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "ms-exchange-0.0.1-SNAPSHOT.jar"]
+Para detener los servicios, ejecuta `docker compose down`. Para borrar también los datos persistidos, ejecuta `docker compose down --volumes`.
 
+# Ejecución local
 
-3. Construimos la imagen.
-> docker build -t exchange .
-> docker build -t exchange .  -f .\ms-exchange\Dockerfile
+Con SQL Server disponible en `localhost:1433` y una base de datos `exchange` creada, ejecuta la aplicación con estas variables:
 
-4. Crear una nueva red
-
-> docker network create springboot
-
-5. Instanciamos la imagen, construir contenedor:
-
-> docker run -p 8080:8080 --name ms-exchange --network springboot exchange
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:sqlserver://localhost:1433;databaseName=exchange;encrypt=true;trustServerCertificate=true"
+$env:SPRING_DATASOURCE_USERNAME = "sa"
+$env:SPRING_DATASOURCE_PASSWORD = "UnaClaveSegura_2026"
+.\mvnw.cmd spring-boot:run
+```
 
 # OPENAPI
 
-http://localhost:8080/swagger-ui/index.html
+http://localhost:8081/swagger-ui/index.html
 
-http://localhost:8080/v3/api-docs
+http://localhost:8081/v3/api-docs

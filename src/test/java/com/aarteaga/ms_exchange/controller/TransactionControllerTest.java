@@ -19,6 +19,7 @@ import java.util.List;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -68,5 +69,13 @@ class TransactionControllerTest {
 
         verify(transactionService).findAll();
 
+    }
+
+    @Test
+    void deleteById() throws Exception {
+        mvc.perform(delete("/transaction/{id}", 1L))
+                .andExpect(status().isNoContent());
+
+        verify(transactionService).deleteById(1L);
     }
 }

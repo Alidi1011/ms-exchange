@@ -35,6 +35,12 @@ public class TransactionController {
                 .body(transactionService.findAll());
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
+        transactionService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping
     public ResponseEntity<Transaction> create(HttpServletRequest request, @Valid @RequestBody Transaction transaction) throws JsonProcessingException {
         String jwtToken = request.getHeader(HEADER_AUTHORIZACION_KEY).replace(TOKEN_BEARER_PREFIX, "");

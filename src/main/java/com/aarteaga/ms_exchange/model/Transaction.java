@@ -9,7 +9,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-@Table(name="transaction")
+@Table(name="transactions")
 @Entity
 public class Transaction {
     @Id
