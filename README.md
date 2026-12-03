@@ -30,3 +30,13 @@ $env:SPRING_DATASOURCE_PASSWORD = "UnaClaveSegura_2026"
 http://localhost:8081/swagger-ui/index.html
 
 http://localhost:8081/v3/api-docs
+
+# Reporte de cobertura con JaCoCo
+
+Genera y ejecuta las pruebas, luego crea el reporte de cobertura:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Abre el reporte HTML generado en `target/site/jacoco/index.html`.
