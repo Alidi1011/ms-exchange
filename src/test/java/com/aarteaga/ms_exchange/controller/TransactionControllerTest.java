@@ -3,6 +3,7 @@ package com.aarteaga.ms_exchange.controller;
 import com.aarteaga.ms_exchange.model.Transaction;
 import com.aarteaga.ms_exchange.service.TransactionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static com.aarteaga.ms_exchange.security.Constants.HEADER_AUTHORIZACION_KEY;
+import static com.aarteaga.ms_exchange.security.Constants.SUPER_SECRET_KEY;
+import static com.aarteaga.ms_exchange.security.Constants.TOKEN_BEARER_PREFIX;
+import static com.aarteaga.ms_exchange.security.Constants.getSigningKey;
 
 @WebMvcTest(TransactionController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -77,5 +83,32 @@ class TransactionControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(transactionService).deleteById(1L);
+    }
+
+    @Test
+    void createSetsUserFromJwtAndReturnsTransaction() throws Exception {
+        Transaction transaction = new Transaction();
+        transaction.setInitialAmount(50.0);
+        transaction.setOriginCurrency("USD");
+        transaction.setDestinyCurrency("PEN");
+
+        when(transactionService.create(org.mockito.ArgumentMatchers.any(Transaction.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        String token = Jwts.builder()
+                .setSubject("76279570")
+                .signWith(getSigningKey(SUPER_SECRET_KEY))
+                .compact();
+
+        mvc.perform(post("/transaction")
+                        .header(HEADER_AUTHORIZACION_KEY, TOKEN_BEARER_PREFIX + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(transaction)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value("76279570"))
+                .andExpect(jsonPath("$.originCurrency").value("USD"));
+
+        verify(transactionService).create(org.mockito.ArgumentMatchers.argThat(
+                created -> "76279570".equals(created.getUserId())));
     }
 }
